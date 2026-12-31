@@ -1,0 +1,19 @@
+name: Compilar VST3
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+      - shell: bash
+        run: |
+          dir=$(dirname "$(git ls-files '*CMakeLists.txt' | head -n 1)")
+          cmake -S "$dir" -B build -A x64
+      - run: cmake --build build --config Release --parallel
+      - uses: actions/upload-artifact@v6
+        with:
+          name: LECC-VST3
+          path: build/LECC_artefacts/Release/VST3/
+          if-no-files-found: error
